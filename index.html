@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Lyric Studio V3.9</title>
+<meta name="claude:search" content="Generator lyric video bergaya kinetic typography. Unggah lagu, tempel lirik, pilih template (Clash, Word-track, Carousel 3D, Wall, Karaoke, Glitch, Typewriter) dan tema warna, termasuk warna dari cover album, latar foto atau video, efek beat, logo watermark, preset dan simpan proyek, terjemahan lirik dengan bantuan AI, serta editor waktu dan template per baris, lalu ekspor video 720p, 1080p, atau 4K dengan widget pemutar musik. Mirip video lirik sinematik di TikTok. Antarmuka bertab yang nyaman dipakai di ponsel. Posisi teks, pemutar, dan logo bisa digeser dengan mouse atau jari. Tersedia template transisi antarbaris (Text zoom, Wipe reveal, Push) dan gaya kamera digital. Auto lirik dari audio memakai Whisper di browser, plus auto sinkron waktu lirik. Lirik bisa ditempel langsung sebagai teks, dicari di LRCLIB, atau diimpor dari link file .lrc, .srt, .vtt atau halaman web.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cormorant+Garamond:wght@600&family=Instrument+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+
+</head>
+<body>
+<header class="top"><h1>Lyric Studio <span class="v">V3.9</span></h1><p>Ubah lagu dan lirik menjadi lyric video sinematik.</p></header>
+<main class="app">
+<section class="stage-col">
+<div class="stage"><canvas id="cv" width="720" height="1280" role="img" aria-label="Pratinjau lyric video"></canvas><button id="mvt" class="ovl" type="button" aria-pressed="false">Posisi</button></div>
+<div class="tr"><button id="pp" class="pill" type="button">Putar</button><input id="seek" type="range" min="0" max="30" step="0.01" value="0" aria-label="Posisi video"><span id="tm">0:00 / 0:00</span></div>
+<div class="mvbar" id="mvbar" hidden>
+<div id="mvsel"><button type="button" data-k="text">Teks</button><button type="button" data-k="sub">Sub</button><button type="button" data-k="player">Pemutar</button><button type="button" data-k="wm">Logo</button></div>
+<div id="mvpad"><button type="button" data-d="-1,0" aria-label="Geser kiri">&#9664;</button><button type="button" data-d="0,-1" aria-label="Geser atas">&#9650;</button><button type="button" data-d="0,1" aria-label="Geser bawah">&#9660;</button><button type="button" data-d="1,0" aria-label="Geser kanan">&#9654;</button><button type="button" id="mvc">Tengah</button><button type="button" id="mvr">Reset</button></div>
+</div>
+</section>
+<section class="ctl">
+<nav class="tabs" role="tablist" aria-label="Pengaturan"><button type="button" role="tab" data-p="p-lirik" aria-selected="true">Lirik</button><button type="button" role="tab" data-p="p-gaya" aria-selected="false">Gaya</button><button type="button" role="tab" data-p="p-latar" aria-selected="false">Latar</button><button type="button" role="tab" data-p="p-proyek" aria-selected="false">Proyek</button><button type="button" role="tab" data-p="p-ekspor" aria-selected="false">Ekspor</button></nav>
+<div class="panel" id="p-lirik" role="tabpanel" aria-label="Lirik">
+<div class="box">
+      <h2>Lagu</h2>
+      <input id="aud" type="file" accept="audio/*">
+      <p class="hint" id="auh">Belum ada audio. Pratinjau berjalan tanpa suara sampai Anda memilih file.</p>
+      <label for="cov">Cover album (opsional)</label><input id="cov" type="file" accept="image/*"><p class="hint">Cover tampil di pemutar dan menghasilkan tema warna otomatis.</p>
+      <div class="row"><div><label for="title">Judul</label><input id="title" type="text" value="Midnight Letters"></div>
+      <div><label for="artist">Artis</label><input id="artist" type="text" value="Nama Anda"></div></div>
+    </div>
+<div class="box">
+      <h2>Auto lirik</h2>
+<p class="hint" style="margin-top:0">Buat lirik beserta waktunya dari audio, atau sinkronkan lirik yang sudah Anda tempel.</p>
+<div class="row"><div><label for="arm">Model</label><select id="arm"><option value="Xenova/whisper-tiny">Cepat (tiny, 40 MB)</option><option value="Xenova/whisper-base">Lebih akurat (base, 150 MB)</option><option value="Xenova/whisper-small">Paling akurat (small, 250 MB, hanya komputer)</option></select></div>
+<div><label for="arl">Bahasa lagu</label><select id="arl"><option value="">Otomatis</option><option value="indonesian">Indonesia</option><option value="english">Inggris</option><option value="korean">Korea</option><option value="japanese">Jepang</option><option value="spanish">Spanyol</option></select></div></div>
+<label class="ck"><input id="arw" type="checkbox" checked> Waktu per kata (lebih presisi)</label>
+<label class="ck"><input id="arf" type="checkbox"> Saring vokal: kurangi bas dan nada tinggi sebelum didengarkan (coba bila banyak salah dengar)</label>
+<button id="art" type="button" class="cta" style="margin-top:12px">Buat lirik dari audio</button>
+<button id="ars" type="button" class="ghost">Auto sinkron lirik yang ada</button>
+<progress id="arp" max="1" value="0" hidden></progress>
+<button id="arx" type="button" class="ghost" hidden>Batalkan</button>
+<p class="hint" id="arh" aria-live="polite">Pilih file audio di kotak Lagu dulu. Model Whisper berjalan di browser Anda (unduhan sekitar 40 MB untuk tiny, 150 MB untuk base, 250 MB untuk small, sekali saja) dan audio tidak dikirim ke server. Buat lirik menulis teks beserta waktunya. Auto sinkron mencocokkan lirik yang sudah Anda tempel dengan suara lagu, jadi tiap baris mendapat waktu dari kata yang benar-benar dinyanyikan. Nyanyian sering salah dengar, jadi periksa hasilnya; model base atau small dan pilihan bahasa lagu membantu banyak. Butuh internet dan paling stabil di Chrome atau Edge di komputer.</p>
+</div>
+<div class="box">
+<h2>Cocokkan musik dan lirik</h2>
+<p class="hint" style="margin-top:0">Langkah 1: tempel lirik langsung di kotak ini (atau cari di LRCLIB). Langkah 2: pas-kan waktunya dengan musik Anda. Musik tidak diubah sama sekali, jadi kualitas suara dan video tetap.</p>
+<label for="lrt">Lirik (teks biasa, atau berwaktu seperti [0:12.5] atau format .lrc, .srt, .vtt)</label>
+<textarea id="lrt" spellcheck="false" style="min-height:150px" placeholder="Tempel atau ketik lirik di sini. Satu baris satu layar. Bagian seperti [Chorus] dibuang otomatis."></textarea>
+<div class="row"><div><button id="lrx" type="button" class="ghost">Kosongkan</button></div><div><button id="lrp" type="button" class="ghost">Pakai sebagai lirik</button></div></div>
+<label for="lrb">Atau cari otomatis</label>
+<button id="lrb" type="button" class="ghost" style="margin-top:0">Cari lirik berwaktu di LRCLIB (dari Judul dan Artis di kotak Lagu)</button>
+<select id="lrs" aria-label="Hasil pencarian lirik" hidden style="margin-top:10px"></select>
+<button id="lru" type="button" class="ghost" hidden>Masukkan hasil terpilih ke kotak lirik</button>
+<p class="hint" id="lrh" aria-live="polite">Teks yang ditempel bisa diedit dulu di kotak ini. Tekan Pakai sebagai lirik untuk memasukkannya ke kotak Lirik di bawah. Judul dan artis dikirim ke lrclib.net hanya saat Anda menekan tombol cari. Pastikan Anda berhak memakai lirik tersebut.</p>
+<label class="ck" style="margin-top:16px"><input id="fsc" type="checkbox" checked> Koreksi tempo juga (untuk versi lagu yang lebih cepat atau lambat)</label>
+<button id="fit" type="button" class="cta" style="margin-top:12px">Cocokkan waktu dengan musik</button>
+<p class="hint" id="lfh" aria-live="polite">Cocokkan butuh lirik berwaktu dan file musik di kotak Lagu. Ia memakai model di kotak Auto lirik (tiny sudah cukup) untuk mencari selisih waktu, lalu menggesernya. Lirik tanpa waktu: pakai Auto sinkron atau Sinkron ketuk.</p>
+</div>
+<div class="box">
+<h2>Impor dari link</h2>
+<label for="lku">Link file lirik atau halaman web</label>
+<input id="lku" type="text" inputmode="url" placeholder="https://contoh.com/lirik.lrc" autocomplete="off">
+<label class="ck"><input id="lkp" type="checkbox"> Pakai proxy publik jika diblokir (link dikirim ke allorigins.win)</label>
+<button id="lkb" type="button" class="ghost">Ambil teks dari link</button>
+<textarea id="lkr" style="min-height:120px;margin-top:10px" aria-label="Hasil dari link" placeholder="Hasil dari link muncul di sini. Periksa sebelum dipakai."></textarea>
+<div class="row"><div><button id="lkc" type="button" class="ghost">Bersihkan</button></div><div><button id="lkk" type="button" class="ghost">Pakai sebagai lirik</button></div></div>
+<p class="hint" id="lkh" aria-live="polite">Mendukung link ke file .lrc, .srt, .vtt, .txt, dan halaman web biasa. File .lrc dan subtitle membawa waktu, jadi tidak perlu disinkronkan lagi. Link TikTok, YouTube, dan Spotify tidak membuka liriknya. Banyak situs memblokir akses dari browser. Pastikan Anda berhak memakai lirik tersebut.</p>
+</div>
+<div class="box">
+<h2>Lirik</h2>
+      <textarea id="lyr" spellcheck="false">Streetlights hum a slow goodbye
+We were never made to stay
+But every road still leads to you
+Carry the quiet through the night
+I will learn to hold the light</textarea>
+      <button id="tap" type="button" class="ghost">Sinkron ketuk</button><p class="hint" id="tph">Sinkron ketuk: lagu diputar dari awal, lalu ketuk tombol tepat saat tiap baris mulai dinyanyikan. Waktu otomatis ditulis ke lirik.</p>
+      <p class="hint">Satu baris satu layar. Awali baris dengan [0:12.5] untuk waktu manual. Tanpa tag, waktu dibagi otomatis sepanjang lagu.</p>
+    </div>
+<div class="box">
+      <h2>Editor gelombang</h2>
+      <canvas id="wvc" role="img" aria-label="Gelombang suara dengan penanda baris"></canvas>
+      <p class="hint" id="wvt" aria-live="polite">Pilih file audio di kotak Lagu untuk melihat gelombangnya.</p>
+      <label for="wvz">Zoom (detik yang terlihat)</label><input id="wvz" class="fw" type="range" min="5" max="90" value="20">
+      <label for="wvs">Geser tampilan</label><input id="wvs" class="fw" type="range" min="0" max="1000" value="0">
+      <div class="row" style="margin-top:8px"><div><button id="wvb" type="button" class="chip" style="width:100%">&#9664; Baris</button></div><div><button id="wvn" type="button" class="chip" style="width:100%">Baris &#9654;</button></div><div><button id="wvl" type="button" class="chip" style="width:100%">Dengar</button></div></div>
+      <div class="row" style="margin-top:8px"><div><button id="wvm" type="button" class="chip" style="width:100%">Mundur 0,05</button></div><div><button id="wvp" type="button" class="chip" style="width:100%">Maju 0,05</button></div></div>
+      <p class="hint">Tarik penanda bernomor ke tempat baris mulai dinyanyikan, atau ketuk gelombang untuk melompat. Garis kecil di bawah adalah waktu tiap kata. Tombol Dengar memutar sekitar penanda terpilih, lalu berhenti sendiri.</p>
+    </div>
+<div class="box">
+      <h2>Editor baris</h2>
+      <div id="ed"></div>
+      <button id="und" type="button" class="chip" style="margin-top:6px">Urungkan</button>
+      <p class="hint">Ubah waktu mulai atau template tiap baris. Ketuk teks baris untuk melompat ke sana. Nomor berwarna merah atau kuning berarti baris itu kurang cocok dengan suara hasil Auto sinkron, jadi periksa dulu.</p>
+      <label for="off">Geser semua waktu (detik)</label>
+      <div class="row"><div><input id="off" type="number" min="0" max="5" step="0.05" value="0.1"></div><div><button id="offm" type="button" class="chip" style="width:100%">Mundurkan</button></div><div><button id="offp" type="button" class="chip" style="width:100%">Majukan</button></div></div>
+    </div>
+</div>
+<div class="panel" id="p-gaya" role="tabpanel" aria-label="Gaya" hidden>
+<div class="box">
+      <h2>Template</h2>
+      <div class="chips" id="tpl"></div>
+      <p class="hint">Auto memutar tujuh template klasik per baris. Text zoom, Wipe reveal, Push, dan Kamera digital paling mulus bila dipakai untuk semua baris.</p>
+    </div>
+<div class="box">
+      <h2>Presisi lirik</h2>
+      <label class="ck"><input id="pwd" type="checkbox" checked> Kata di Karaoke, Word-track, Typewriter, dan Handwriting mengikuti nyanyian (bila ada waktu kata dari Auto lirik atau Auto sinkron)</label>
+      <label class="ck"><input id="pve" type="checkbox" checked> Baris hilang saat vokal berhenti, bukan menunggu baris berikutnya</label>
+    </div>
+<div class="box">
+      <h2>Tema warna</h2>
+      <div class="chips" id="thm"></div>
+    </div>
+<div class="box">
+      <h2>Format</h2>
+      <div class="row">
+        <div><label for="ratio">Rasio</label><select id="ratio"><option>9:16</option><option>1:1</option><option>4:5</option><option>16:9</option></select></div>
+        <div><label for="res">Kualitas</label><select id="res"><option value="720">HD 720p</option><option value="1080">Full HD 1080p</option><option value="2160">Ultra HD 4K (berat)</option></select></div>
+      </div>
+      <label class="ck"><input id="plr" type="checkbox" checked> Tampilkan pemutar dan judul musik</label>
+      <label class="ck"><input id="grn" type="checkbox" checked> Grain film (mengurangi banding pada gradien gelap)</label>
+    </div>
+<div class="box">
+<h2>Pemutar dan judul musik</h2>
+<label for="pstl">Gaya pemutar</label>
+<select id="pstl"><option value="card">Kartu (bawaan)</option><option value="cassette">Kaset</option><option value="vinyl">Piringan hitam</option><option value="cd">CD</option><option value="minimal">Minimal (judul dan artis saja)</option><option value="lower">Lower-third (judul muncul sebentar)</option></select>
+<label for="cgl">Cover kosong menampilkan</label>
+<select id="cgl"><option value="note">Ikon nada</option><option value="letter">Huruf pertama judul</option></select>
+<div class="row"><div><label for="tfn">Huruf judul</label><select id="tfn"><option value="pf">Playfair (miring)</option><option value="cg">Cormorant</option><option value="ui">Instrument Sans</option><option value="hw">Caveat (tulisan tangan)</option></select></div>
+<div><label for="tal">Rata teks</label><select id="tal"><option value="c">Tengah</option><option value="l">Kiri</option></select></div></div>
+<div class="row"><div><label for="tvp">Posisi judul</label><select id="tvp"><option value="b">Bawah</option><option value="m">Tengah</option><option value="t">Atas</option></select></div>
+<div><label for="tfs">Ukuran judul</label><input id="tfs" class="fw" type="range" min="60" max="160" value="100"></div></div>
+<label class="ck"><input id="tmq" type="checkbox" checked> Judul panjang berjalan (marquee), bukan dipotong</label>
+<label class="ck"><input id="scd" type="checkbox"> Layar awal: judul besar di 3 detik pertama</label>
+<label class="ck"><input id="ecd" type="checkbox"> Kartu penutup: judul, artis, dan teks watermark di akhir</label>
+<p class="hint">Huruf, rata, posisi, dan ukuran berlaku untuk gaya Minimal, Lower-third, layar awal, dan kartu penutup. Pada Kartu, Kaset, Piringan hitam, dan CD judul sudah ada di dalam pemutar. Lower-third selalu rata kiri dan tampil sekitar 5 detik setelah detik pertama. Pemutar bisa ditarik langsung di pratinjau.</p>
+</div>
+<div class="box">
+<h2>Posisi elemen</h2>
+<label class="ck"><input id="mv" type="checkbox"> Mode posisi: tampilkan kotak panduan dan tombol geser halus</label>
+<label for="pel">Elemen</label><select id="pel"><option value="text">Teks lirik</option><option value="sub">Subtitle terjemahan</option><option value="player">Widget pemutar</option><option value="wm">Logo watermark</option></select>
+<label for="px">Geser horizontal</label><input id="px" class="fw" type="range" min="-50" max="50" value="0">
+<label for="py">Geser vertikal</label><input id="py" class="fw" type="range" min="-50" max="50" value="0">
+<div class="row"><div><button id="pc" class="ghost" type="button">Reset elemen ini</button></div><div><button id="pr" class="ghost" type="button">Reset semua</button></div></div>
+<p class="hint">Tarik elemen langsung di pratinjau dengan mouse atau jari. Tombol Posisi di pojok pratinjau membuka kotak panduan dan tombol geser halus. Garis tengah membantu meluruskan elemen.</p>
+</div>
+<div class="box">
+<h2>Zona aman media sosial</h2>
+<label for="sfz">Hindari area yang tertutup antarmuka</label>
+<select id="sfz"><option value="off">Mati</option><option value="tt">TikTok</option><option value="ig">Instagram Reels</option><option value="yt">YouTube Shorts</option></select>
+<label class="ck"><input id="sfg" type="checkbox"> Tampilkan garis dan area zona aman di pratinjau</label>
+<p class="hint">Hanya untuk rasio 9:16. Pemutar, judul, dan watermark otomatis bergeser keluar dari bagian atas, bawah, dan sisi yang biasanya tertutup keterangan dan tombol aplikasi. Angkanya perkiraan dan tampilan aplikasi bisa berubah, jadi uji dengan satu video percobaan. Garis ini tidak ikut terekam di video.</p>
+</div>
+</div>
+<div class="panel" id="p-latar" role="tabpanel" aria-label="Latar" hidden>
+<div class="box">
+      <h2>Latar dan efek</h2>
+      <input id="bgf" type="file" accept="image/*,video/*">
+      <label for="dim">Tebal tema di atas latar</label><input id="dim" class="fw" type="range" min="0" max="95" value="55">
+      <label for="blr">Blur latar</label><input id="blr" class="fw" type="range" min="0" max="10" value="0">
+      <button id="bgx" type="button" class="ghost">Hapus latar</button>
+      <label class="ck"><input id="bt" type="checkbox" checked> Efek beat (zoom dan getar)</label>
+      <input id="bti" class="fw" type="range" min="0" max="100" value="50" aria-label="Kekuatan efek beat">
+      <p class="hint">Efek beat aktif saat audio diputar.</p>
+    </div>
+<div class="box">
+      <h2>Visualizer audio</h2>
+      <label class="ck"><input id="vzr" type="checkbox"> Lingkaran radial di sekeliling cover (gaya Kartu, Piringan hitam, CD)</label>
+      <label class="ck"><input id="vzw" type="checkbox"> Garis gelombang</label>
+      <label class="ck"><input id="vzb" type="checkbox"> Batang spektrum di tepi bawah layar</label>
+      <label class="ck"><input id="vzd" type="checkbox"> Partikel debu yang bergerak mengikuti bass</label>
+      <label class="ck"><input id="vzf" type="checkbox"> Kilatan halus pada ketukan kuat</label>
+      <label for="vs">Kekuatan efek</label><input id="vs" class="fw" type="range" min="0" max="100" value="60">
+      <label for="vr">Reaksi pada bagian lagu (reff lebih kuat dari bait)</label><input id="vr" class="fw" type="range" min="0" max="100" value="60">
+      <p class="hint">Bergerak saat audio diputar. Reff dikenali dari baris lirik yang berulang dan, bila editor gelombang sudah terisi, dari bagian lagu yang paling keras. Slider reaksi ini juga mengatur efek beat di atas. Semuanya garis dan bentuk sederhana tanpa blur, tapi di HP cukup nyalakan satu atau dua.</p>
+    </div>
+<div class="box">
+<h2>Watermark</h2>
+      <label for="wmf">Logo gambar</label>
+      <input id="wmf" type="file" accept="image/*">
+      <button id="wmx" type="button" class="ghost">Hapus logo</button>
+      <label for="wmt">Teks watermark (misalnya @akun)</label>
+      <input id="wmt" type="text" maxlength="40" placeholder="@akun" autocomplete="off">
+      <div class="row"><div><label for="wmfn">Huruf teks</label><select id="wmfn"><option value="ui">Instrument Sans</option><option value="pf">Playfair</option><option value="cg">Cormorant</option><option value="hw">Caveat (tulisan tangan)</option></select></div>
+      <div><label for="wmc">Warna teks</label><input id="wmc" type="color" value="#ffffff" style="width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:4px"></div></div>
+      <div class="row"><div><label for="wmp">Posisi</label><select id="wmp"><option value="tr">Kanan atas</option><option value="tl">Kiri atas</option><option value="br">Kanan bawah</option><option value="bl">Kiri bawah</option></select></div>
+      <div><label for="wms">Ukuran</label><input id="wms" class="fw" type="range" min="5" max="40" value="14"></div></div>
+      <label for="wmo">Transparansi (kiri samar, kanan pekat)</label><input id="wmo" class="fw" type="range" min="10" max="100" value="90">
+      <div class="row"><div><label for="wmsh">Bentuk logo</label><select id="wmsh"><option value="orig">Asli (tanpa bingkai)</option><option value="circle">Bulat</option><option value="round">Kotak membulat</option></select></div>
+      <div><label for="wmm">Mode tampil</label><select id="wmm"><option value="fix">Tetap</option><option value="hop">Pindah sudut</option><option value="ends">Awal dan akhir saja</option></select></div></div>
+      <label for="wmi">Pindah sudut tiap (detik)</label><input id="wmi" type="number" min="3" max="60" step="1" value="8">
+      <p class="hint">Logo dan teks bisa dipakai bersamaan. Pindah sudut berputar searah jarum jam mulai dari posisi yang dipilih, menyulitkan video dipotong untuk membuang watermark. Teks juga muncul di kartu penutup.</p>
+    </div>
+</div>
+<div class="panel" id="p-proyek" role="tabpanel" aria-label="Proyek" hidden>
+<div class="box" id="aib" hidden>
+      <h2>Bantuan AI</h2>
+      <p class="hint">Claude memilih kata tonjol dan template tiap baris, atau menerjemahkan lirik menjadi subtitle. Teks lirik dikirim ke Claude.</p>
+      <button id="aiw" type="button" class="ghost">Pilih kata tonjol dan template</button>
+      <label for="ail">Terjemahkan ke bahasa</label><input id="ail" type="text" value="Inggris">
+      <button id="ait" type="button" class="ghost">Buat subtitle terjemahan</button>
+      <p class="hint" id="ais" aria-live="polite"></p>
+    </div>
+<div class="box">
+      <h2>Preset dan proyek</h2>
+      <div class="row"><div><input id="pn" type="text" placeholder="Nama preset" aria-label="Nama preset"></div><div><button id="ps" type="button" class="chip">Simpan preset</button></div></div>
+      <div class="row" style="margin-top:8px"><div><select id="pl" aria-label="Preset tersimpan"></select></div><div><button id="pm" type="button" class="chip">Muat preset</button></div></div>
+      <button id="pj" type="button" class="ghost">Simpan proyek sebagai file</button>
+      <label for="pf">Buka proyek</label><input id="pf" type="file" accept=".json,application/json">
+      <p class="hint" id="pst" aria-live="polite">Proyek menyimpan lirik, waktu, template, tema, dan pengaturan. Audio dan gambar dipilih ulang saat dibuka.</p>
+    </div>
+</div>
+<div class="panel" id="p-ekspor" role="tabpanel" aria-label="Ekspor" hidden>
+<div class="box">
+      <h2>Ekspor</h2>
+      <button id="ex" class="cta">Ekspor video</button>
+      <progress id="pg" max="1" value="0" hidden></progress>
+      <p id="st" aria-live="polite"></p>
+      <video id="rv" controls playsinline hidden></video>
+      <button id="sv" class="ghost" hidden>Simpan video</button>
+      <p class="hint">Ekspor direkam secara real-time, jadi durasinya sama dengan lagu. Biarkan tab tetap terbuka.</p>
+    </div>
+</div>
+</section>
+<section class="dock" id="dock" aria-label="Timeline gelombang"></section>
+</main>
+<script src="core.js"></script>
+<script src="engine.js"></script>
+<script src="deck.js"></script>
+<script src="features.js"></script>
+<script src="wave.js"></script>
+<script src="source.js"></script>
+<script src="viz.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

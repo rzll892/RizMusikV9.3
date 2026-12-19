@@ -1,0 +1,247 @@
+/* Lyric Studio V3.9: tampilan kaca cair (liquid glass) dengan latar aurora bergradasi.
+   Token warna: terang dan gelap mengikuti pengaturan perangkat. --bg, --acc, --ink, --mute, --line dibaca juga oleh wave.js, jadi tetap berupa warna tunggal. */
+:root{
+ --bg:#efe8fb;--ink:#21153a;--mute:#6b5f85;--line:rgba(60,30,110,.16);
+ --acc:#e0457a;--acc2:#8f5cff;--acc3:#3f86ff;--accink:#17091f;
+ --grad:linear-gradient(120deg,#ff6a8f 0%,#c47cff 52%,#6aa8ff 100%);
+ --grad-text:linear-gradient(100deg,#c2185b,#7b3fe4 55%,#1e6fe0);
+ --panel:rgba(255,255,255,.55);--glass:linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.38));
+ --fill:rgba(255,255,255,.5);--field:rgba(255,255,255,.55);--edge:rgba(255,255,255,.85);--track:rgba(60,30,110,.16);
+ --ghost:rgba(250,246,255,.93);--fedge:rgba(60,30,110,.26);--shadow:0 14px 34px rgba(80,40,140,.16);--hl:rgba(255,255,255,.9);--glow:rgba(143,92,255,.3);
+ --a1:rgba(255,106,143,.38);--a2:rgba(143,92,255,.34);--a3:rgba(63,134,255,.28);--a4:rgba(255,196,120,.34);
+ --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%236b5f85' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l6 6 6-6'/%3E%3C/svg%3E");
+ color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#0a0612;--ink:#f4eefc;--mute:#a99db9;--line:rgba(255,255,255,.14);
+ --acc:#ff6f91;--acc2:#b57bff;--acc3:#62b4ff;
+ --grad-text:linear-gradient(100deg,#ffd0dc,#e6c9ff 55%,#b9d9ff);
+ --panel:rgba(255,255,255,.07);--glass:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.035));
+ --fill:rgba(255,255,255,.07);--field:rgba(6,2,14,.38);--edge:rgba(255,255,255,.2);--track:rgba(255,255,255,.14);
+ --ghost:rgba(22,13,36,.9);--fedge:rgba(255,255,255,.2);--shadow:0 16px 38px rgba(0,0,0,.38);--hl:rgba(255,255,255,.3);--glow:rgba(190,120,255,.42);
+ --a1:rgba(255,93,122,.36);--a2:rgba(122,92,255,.4);--a3:rgba(47,215,196,.2);--a4:rgba(255,170,90,.2);
+ --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23d9cdee' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l6 6 6-6'/%3E%3C/svg%3E");
+ color-scheme:dark}}
+:root[data-theme="dark"]{
+ --bg:#0a0612;--ink:#f4eefc;--mute:#a99db9;--line:rgba(255,255,255,.14);
+ --acc:#ff6f91;--acc2:#b57bff;--acc3:#62b4ff;
+ --grad-text:linear-gradient(100deg,#ffd0dc,#e6c9ff 55%,#b9d9ff);
+ --panel:rgba(255,255,255,.07);--glass:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.035));
+ --fill:rgba(255,255,255,.07);--field:rgba(6,2,14,.38);--edge:rgba(255,255,255,.2);--track:rgba(255,255,255,.14);
+ --ghost:rgba(22,13,36,.9);--fedge:rgba(255,255,255,.2);--shadow:0 16px 38px rgba(0,0,0,.38);--hl:rgba(255,255,255,.3);--glow:rgba(190,120,255,.42);
+ --a1:rgba(255,93,122,.36);--a2:rgba(122,92,255,.4);--a3:rgba(47,215,196,.2);--a4:rgba(255,170,90,.2);
+ --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23d9cdee' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l6 6 6-6'/%3E%3C/svg%3E");
+ color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Instrument Sans",system-ui,sans-serif;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent;min-height:100vh}
+::selection{background:rgba(190,120,255,.4)}
+/* Latar aurora: empat cahaya warna yang bergerak pelan di belakang kaca */
+body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
+ background:radial-gradient(38% 34% at 14% 18%,var(--a1),transparent 62%),radial-gradient(34% 40% at 86% 12%,var(--a2),transparent 62%),radial-gradient(40% 38% at 74% 88%,var(--a3),transparent 62%),radial-gradient(34% 34% at 8% 86%,var(--a4),transparent 62%);
+ transform:translateZ(0)}
+@media(min-width:900px) and (prefers-reduced-motion:no-preference){body::before{animation:drift 32s ease-in-out infinite alternate;will-change:transform}}
+@keyframes drift{0%{transform:translate3d(-2%,-1%,0) rotate(0deg) scale(1)}50%{transform:translate3d(2%,2%,0) rotate(6deg) scale(1.06)}100%{transform:translate3d(-1%,3%,0) rotate(-5deg) scale(1.02)}}
+.top{display:flex;align-items:center;gap:12px;padding:12px 16px}
+h1{font:italic 600 24px/1 "Playfair Display",Georgia,serif;margin:0;display:flex;align-items:center;gap:10px}
+h1{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;width:fit-content}
+.v{font:700 11px "Instrument Sans",sans-serif;font-style:normal;background:var(--grad);color:var(--accink);padding:4px 9px;border-radius:99px;-webkit-text-fill-color:var(--accink);box-shadow:0 4px 14px var(--glow),inset 0 1px 0 rgba(255,255,255,.5)}
+.top p{display:none;margin:0;color:var(--mute)}
+.app{max-width:1100px;margin:auto}
+
+/* Pratinjau menempel di atas agar tetap terlihat saat mengatur */
+.stage-col{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding:6px 14px 10px;
+ background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+ border-bottom:1px solid var(--line);border-radius:0 0 24px 24px}
+.stage{background:#000;border-radius:20px;overflow:hidden;display:flex;justify-content:center;position:relative;
+ box-shadow:0 0 0 1px var(--edge),0 18px 50px -12px var(--glow),var(--shadow)}
+canvas{display:block;max-width:100%;max-height:36vh;width:auto;height:auto;touch-action:none}
+.tr{display:flex;align-items:center;gap:10px;margin-top:10px;padding:6px 8px 6px 6px;border-radius:99px;
+ background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+ box-shadow:inset 0 1px 0 var(--hl),var(--shadow)}
+.tr input{flex:1;min-width:0}
+#tm{font-variant-numeric:tabular-nums;color:var(--mute);min-width:80px;text-align:right;font-size:12.5px;padding-right:6px}
+.ctl{padding:6px 14px 20px}
+
+/* Navigasi tab: kapsul kaca melayang di bawah layar pada ponsel */
+.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:10;display:flex;gap:4px;padding:6px;border-radius:26px;
+ background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);
+ box-shadow:inset 0 1px 0 var(--hl),0 14px 40px rgba(0,0,0,.35)}
+.tabs button{flex:1;min-height:46px;border:1px solid transparent;border-radius:20px;background:transparent;color:var(--mute);font:inherit;font-weight:600;font-size:15px;cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
+.tabs button[aria-selected=true]{color:var(--ink);background:linear-gradient(135deg,rgba(255,106,143,.3),rgba(143,92,255,.3) 55%,rgba(63,134,255,.26));border-color:var(--edge);box-shadow:inset 0 1px 0 var(--hl),0 6px 18px var(--glow)}
+.panel[hidden]{display:none}
+
+/* Kartu kaca: lapisan buram, kilau di sudut, dan bingkai tipis yang membias */
+.box{position:relative;isolation:isolate;background:var(--glass);border-radius:24px;padding:16px;margin-bottom:14px;
+ -webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+ box-shadow:inset 0 1px 0 var(--hl),inset 0 -1px 0 rgba(255,255,255,.04),var(--shadow)}
+.box::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+ background:radial-gradient(120% 70% at 0% 0%,rgba(255,255,255,.16),transparent 55%),radial-gradient(80% 60% at 100% 100%,rgba(190,120,255,.1),transparent 60%)}
+.box::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+ background:linear-gradient(135deg,rgba(255,255,255,.7),rgba(255,255,255,.08) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.34));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:.75}
+h2{font:600 16px "Instrument Sans",sans-serif;margin:0 0 10px;display:flex;align-items:center;gap:9px}
+h2::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--grad);box-shadow:0 0 12px var(--acc2);flex:none}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 5px}
+input[type=text],input[type=number],textarea,select{width:100%;min-height:46px;background:var(--field);color:var(--ink);border:1px solid var(--fedge);border-radius:14px;padding:10px 13px;font:inherit;font-size:16px;
+ box-shadow:inset 0 2px 6px rgba(0,0,0,.18);transition:border-color .2s,box-shadow .2s}
+input[type=text]:focus,input[type=number]:focus,textarea:focus,select:focus{outline:none;border-color:rgba(190,120,255,.75);box-shadow:inset 0 2px 6px rgba(0,0,0,.18),0 0 0 3px rgba(190,120,255,.25)}
+::placeholder{color:var(--mute);opacity:.75}
+select{-webkit-appearance:none;appearance:none;background-image:var(--chev);background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+select option{background:#1b1326;color:#f4eefc}
+:root:not([data-theme="dark"]) select option{color:#21153a;background:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) select option{background:#1b1326;color:#f4eefc}}
+textarea{min-height:170px;resize:vertical;line-height:1.45}
+input[type=color]{border:1px solid var(--fedge)!important;border-radius:14px!important;background:var(--field)!important}
+input[type=file]{width:100%;font-size:14px;color:var(--mute);padding:6px 0}
+input[type=file]::file-selector-button{margin-right:12px;border:1px solid var(--edge);background:var(--fill);color:var(--ink);border-radius:99px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer;box-shadow:inset 0 1px 0 var(--hl);transition:background .2s}
+input[type=file]::file-selector-button:hover{background:linear-gradient(135deg,rgba(255,106,143,.3),rgba(143,92,255,.3))}
+.hint{font-size:13px;color:var(--mute);margin:9px 0 0}
+.row{display:flex;gap:10px}.row>div{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer}
+.chip{min-height:44px;border:1px solid var(--edge);background:var(--fill);color:var(--ink);padding:8px 15px;border-radius:99px;box-shadow:inset 0 1px 0 var(--hl);transition:transform .15s,background .2s}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed=true]{background:var(--grad);color:var(--accink);border-color:transparent;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px var(--glow)}
+.sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--edge);padding:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 12px rgba(0,0,0,.3)}
+.sw[aria-pressed=true]{outline:3px solid var(--acc2);outline-offset:3px}
+/* Tombol utama bergradasi, tombol ghost berbingkai gradasi */
+.pill,.cta{border:0;background:var(--grad);color:var(--accink);font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 24px var(--glow);transition:transform .15s,filter .2s,box-shadow .2s}
+.pill{min-height:44px;min-width:84px;border-radius:99px;padding:0 20px}
+.cta{width:100%;min-height:54px;border-radius:18px;font-size:17px}
+.ghost{width:100%;min-height:46px;margin-top:10px;color:var(--ink);border:1px solid transparent;border-radius:14px;padding:8px;font-weight:600;
+ background:linear-gradient(var(--ghost),var(--ghost)) padding-box,var(--grad) border-box;box-shadow:inset 0 1px 0 var(--hl);transition:transform .15s,filter .2s}
+@media(hover:hover){.cta:hover,.pill:hover{filter:brightness(1.08) saturate(1.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 30px var(--glow)}.ghost:hover{filter:brightness(1.15)}}
+.cta:active,.pill:active,.ghost:active{transform:scale(.98)}
+.cta:disabled,.pill:disabled,.ghost:disabled{opacity:.5;cursor:default}
+.ck{display:flex;gap:11px;align-items:center;min-height:44px;color:var(--ink);font-size:15px;margin:4px 0 0}
+.ck input{-webkit-appearance:none;appearance:none;flex:none;width:23px;height:23px;margin:0;border-radius:8px;border:1px solid var(--fedge);background:var(--field);display:grid;place-content:center;cursor:pointer;transition:background .2s,box-shadow .2s;box-shadow:inset 0 2px 4px rgba(0,0,0,.2)}
+.ck input:checked{background:var(--grad);border-color:transparent;box-shadow:0 0 14px var(--glow),inset 0 1px 0 rgba(255,255,255,.5)}
+.ck input:checked::after{content:"";width:6px;height:11px;border:solid var(--accink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.ck input:focus-visible,.tabs button:focus-visible,button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+
+/* Slider: jalur kaca, bagian terisi bergradasi, tombol putih bercahaya. --p diisi app.js */
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:32px;margin:0;--p:0%;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2) 60%,var(--acc3)) 0/var(--p) 100% no-repeat,var(--track);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7.5px;border-radius:50%;border:0;background:radial-gradient(circle at 34% 28%,#fff,#f3e9ff 55%,#cdb2ff);box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 4px rgba(255,255,255,.16)}
+input[type=range]::-moz-range-track{height:7px;border-radius:99px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:7px;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2) 60%,var(--acc3))}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:0;background:radial-gradient(circle at 34% 28%,#fff,#f3e9ff 55%,#cdb2ff);box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 4px rgba(255,255,255,.16)}
+input[type=range].fw{width:100%}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 5px rgba(190,120,255,.5)}
+progress{-webkit-appearance:none;appearance:none;display:block;width:100%;height:9px;margin-top:14px;border:0;border-radius:99px;background:var(--track);overflow:hidden}
+progress::-webkit-progress-bar{background:transparent}
+progress::-webkit-progress-value{background:var(--grad);border-radius:99px;transition:width .3s}
+progress::-moz-progress-bar{background:var(--grad);border-radius:99px}
+progress[hidden]{display:none}
+progress:indeterminate{background:linear-gradient(90deg,transparent,var(--acc2),transparent) 0 0/40% 100% no-repeat,var(--track);animation:slide 1.1s linear infinite}
+@keyframes slide{from{background-position:-40% 0}to{background-position:140% 0}}
+#st{font-size:14px;color:var(--mute);margin:8px 0 0;min-height:20px}
+#rv{width:100%;max-height:50vh;margin-top:10px;border-radius:16px;background:#000}
+.er{display:grid;grid-template-columns:24px minmax(0,1fr) 88px;gap:6px 8px;align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:14px}
+.er span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 0}
+.er select{grid-column:2/4}
+.er input,.er select{min-height:42px;font-size:15px;padding:6px 10px}
+.busy .panel:not(#p-ekspor){pointer-events:none;opacity:.55}
+
+/* ===== Layar lebar (900px ke atas): tata letak studio =====
+   Rel tab di kiri, pratinjau di tengah, pengaturan di kanan (digulir sendiri), timeline gelombang di bawah pratinjau.
+   Halaman tidak ikut memanjang. Di bawah 900px (HP) tidak ada yang berubah. */
+.dock{display:none}
+@media(min-width:900px){
+ :root{--hd:52px}
+ body{padding-bottom:0}
+ .top{max-width:none;height:var(--hd);padding:0 clamp(16px,2vw,32px)}
+ .top p{display:block}
+ .app{--dock:50px;max-width:1840px;height:max(520px,calc(100vh - var(--hd)));height:max(520px,calc(100dvh - var(--hd)));
+  padding:0 clamp(16px,2vw,32px) 16px;display:grid;grid-template-columns:84px minmax(0,1fr) clamp(380px,29vw,500px);
+  grid-template-rows:minmax(0,1fr) auto;gap:14px clamp(14px,1.6vw,24px);align-items:stretch}
+ .app.dock-open{--dock:250px}
+ .ctl{display:contents}
+
+ /* Rel tab: ikon di atas label, Ekspor sebagai tombol utama di dasar rel */
+ .tabs{position:static;grid-column:1;grid-row:1/3;display:flex;flex-direction:column;gap:6px;margin:0;padding:8px 6px;border-radius:28px;align-self:stretch}
+ .tabs button{flex:none;min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 2px;font-size:12.5px;border-radius:20px}
+ .tabs button::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+ .tabs button[data-p=p-lirik]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 11h16M4 16h10'/%3E%3C/svg%3E")}
+ .tabs button[data-p=p-gaya]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h9M19 7h1M4 17h1M11 17h9'/%3E%3Ccircle cx='16' cy='7' r='2.2'/%3E%3Ccircle cx='8' cy='17' r='2.2'/%3E%3C/svg%3E")}
+ .tabs button[data-p=p-latar]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2.5'/%3E%3Cpath d='M3 16l5-5 4 4 3-3 6 6'/%3E%3Ccircle cx='15.5' cy='9.5' r='1.3'/%3E%3C/svg%3E")}
+ .tabs button[data-p=p-proyek]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E")}
+ .tabs button[data-p=p-ekspor]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 11l5 5 5-5M5 20h14'/%3E%3C/svg%3E")}
+ .tabs button[data-p=p-ekspor]{margin-top:auto;background:var(--grad);color:var(--accink);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 22px var(--glow)}
+ .tabs button[data-p=p-ekspor][aria-selected=true]{outline:2px solid var(--acc2);outline-offset:2px}
+
+ /* Pratinjau: tingginya mengikuti tinggi layar dikurangi header, timeline, dan bilah putar */
+ .stage-col{grid-column:2;grid-row:1;position:static;justify-self:center;width:fit-content;max-width:100%;min-height:0;padding:0;background:none;border:0;border-radius:0;
+  -webkit-backdrop-filter:none;backdrop-filter:none;display:flex;flex-direction:column;justify-content:center}
+ canvas{max-height:max(240px,calc(100vh - var(--hd) - var(--dock) - 126px));max-height:max(240px,calc(100dvh - var(--hd) - var(--dock) - 126px))}
+
+ .tr{gap:8px}
+ .tr input[type=range]{flex:1 1 60px;width:60px}
+ #tm{min-width:0;white-space:nowrap}
+ .pill{min-width:76px}
+
+ /* Panel pengaturan: satu kolom, digulir sendiri */
+ .panel{grid-column:3;grid-row:1/3;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 8px 24px 2px}
+ .box{padding:14px 16px;border-radius:22px;margin-bottom:12px}
+ label{font-size:13px;margin:10px 0 4px}
+ input[type=text],input[type=number],textarea,select{min-height:40px;font-size:15px;padding:8px 12px}
+ textarea{min-height:140px}
+ .hint{font-size:12.5px;line-height:1.4}
+ .ck{min-height:36px;font-size:14px}
+ .chip{min-height:38px;padding:6px 13px;font-size:14px}
+ .cta{min-height:48px;font-size:16px}
+ .ghost{min-height:40px;border:1px solid var(--fedge);background:var(--fill)}
+
+ /* Satu aksen gradasi untuk aksi utama (Buat lirik, Ekspor, Putar). Tombol ghost dibuat netral */
+ @media(hover:hover){.ghost:hover{background:var(--panel);filter:none}}
+
+ /* Kartu bisa dilipat dengan menekan judulnya */
+ .panel .box>h2,.dock .box>h2{cursor:pointer;user-select:none}
+ .panel .box>h2::after,.dock .box>h2::after{content:"";margin-left:auto;width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s;flex:none}
+ .box.shut>h2::after{transform:rotate(-45deg) translate(-1px,-1px)}
+ .box.shut>*:not(h2){display:none!important}
+ .box.shut>h2{margin-bottom:0}
+ .box>h2:focus-visible{outline:2px solid var(--acc2);outline-offset:4px;border-radius:8px}
+
+ /* Timeline gelombang di bawah pratinjau */
+ .dock{display:block;grid-column:2;grid-row:2;min-width:0}
+ .dock>.box{margin:0;padding:10px 16px 12px;border-radius:20px}
+ .dock>.box:not(.shut){display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:18px;align-items:start}
+ .dock>.box:not(.shut)>h2{grid-column:1;grid-row:1;margin:0 0 8px}
+ .dock>.box:not(.shut)>#wvt{grid-column:2;grid-row:1;margin:0 0 8px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:center}
+ .dock #wvc{grid-column:1;grid-row:2/span 6;height:176px}
+ .dock>.box:not(.shut)>:not(h2):not(#wvc):not(#wvt){grid-column:2}
+ .dock>.box>.hint:last-child{display:none}
+ .dock label{margin:0 0 2px;font-size:12px}
+ .dock input[type=range]{height:26px}
+ .dock .row{margin-top:6px!important}
+ .dock .chip{min-height:34px;padding:4px 8px;font-size:13px}
+}
+
+/* Mode posisi */
+.ovl{position:absolute;top:10px;right:10px;min-height:40px;padding:0 16px;border-radius:99px;border:1px solid rgba(255,255,255,.4);background:rgba(20,10,30,.42);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font-weight:600;font-size:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.ovl[aria-pressed=true]{background:var(--grad);color:var(--accink);border-color:transparent}
+.mvbar{margin-top:8px}
+#mvsel,#mvpad{display:flex;gap:6px}
+#mvpad{margin-top:6px}
+.mvbar button{flex:1;min-height:44px;border:1px solid var(--edge);background:var(--glass);color:var(--ink);border-radius:14px;font-size:15px;padding:0 6px;user-select:none;-webkit-user-select:none;touch-action:manipulation;box-shadow:inset 0 1px 0 var(--hl)}
+.mvbar button[aria-pressed=true]{background:var(--grad);color:var(--accink);border-color:transparent;font-weight:600}
+.stage-col.mvon canvas{max-height:26vh}
+
+/* Kecocokan baris dari Auto sinkron */
+.er b.lo{color:#ff5a66}
+.er b.mid{color:#f0a63a}
+
+/* Editor gelombang */
+#wvc{display:block;width:100%;height:150px;background:var(--field);border:1px solid var(--edge);border-radius:16px;touch-action:pan-y;box-shadow:inset 0 2px 8px rgba(0,0,0,.2)}
+
+/* Bila browser tidak mendukung kaca buram: panel dibuat lebih pekat agar tetap terbaca */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .box,.tabs,.tr{background:color-mix(in srgb,var(--bg) 88%,white)}
+ .stage-col{background:var(--bg)}}
+@media(max-width:899px){.box{-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}}
+/* Scrollbar tipis */
+*{scrollbar-width:thin;scrollbar-color:rgba(160,130,210,.5) transparent}
+/* Mode posisi di layar lebar: bilah geser menambah tinggi, jadi pratinjau dikecilkan sedikit. Ditaruh paling akhir agar menang atas aturan 26vh milik HP */
+@media(min-width:900px){.stage-col.mvon canvas{max-height:max(200px,calc(100vh - var(--hd) - var(--dock) - 232px));max-height:max(200px,calc(100dvh - var(--hd) - var(--dock) - 232px))}}
